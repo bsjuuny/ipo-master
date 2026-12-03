@@ -12,10 +12,10 @@
     "companyName": "신영스팩12호",
     "listingDate": "2026/12/03",
     "offeringPrice": 2000,
-    "openingPrice": 0,
-    "closingPrice": 0,
-    "openingReturn": 0,
-    "closingReturn": 0
+    "openingPrice": 2400,
+    "closingPrice": 1872,
+    "openingReturn": 20,
+    "closingReturn": -6.4
   },
   {
     "companyName": "유캐스트",
