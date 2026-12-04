@@ -16,10 +16,25 @@ const dataDir = path.join(process.cwd(), 'public', 'data');
 const listPath = path.join(dataDir, 'ipo_list.json');
 const overridePath = path.join(dataDir, 'competition_override.json');
 
+// 공모 철회 등으로 일정·알림에서 빼야 하는 종목(id 기준). 스크래핑 소스가 철회를 늦게 반영해도
+// 매 실행(데이터 수집 → 이 스크립트 → 빌드 → 텔레그램)마다 여기서 빠진다.
+// 2026-12-04 이노보테라퓨틱스 공모 철회 후에도 12-07~08 청약 예정으로 남아 있던 일로 추가.
+const excludedPath = path.join(process.cwd(), 'scripts', 'excluded-ipos.json');
+const excluded: Record<string, { companyName?: string; reason?: string }> = fs.existsSync(excludedPath)
+  ? JSON.parse(fs.readFileSync(excludedPath, 'utf-8'))
+  : {};
+
 const ipoList: IPO[] = JSON.parse(fs.readFileSync(listPath, 'utf-8'));
 const overrides: Record<string, CompetitionOverride> = JSON.parse(fs.readFileSync(overridePath, 'utf-8'));
 
-const merged = ipoList.map(ipo => {
+const kept = ipoList.filter(ipo => {
+  const entry = excluded[ipo.id];
+  if (!entry) return true;
+  console.log(`apply-override: 제외 ${ipo.id} ${ipo.companyName} — ${entry.reason ?? '사유 없음'}`);
+  return false;
+});
+
+const merged = kept.map(ipo => {
   const override = overrides[ipo.id];
   if (!override) return ipo;
   return {

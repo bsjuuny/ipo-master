@@ -260,26 +260,6 @@
     "refundDate": "2026.12.11"
   },
   {
-    "id": "2351",
-    "companyName": "이노보테라퓨틱스",
-    "subscriptionStart": "2026.12.07",
-    "subscriptionEnd": "12.08",
-    "offeringPrice": 0,
-    "priceBandLow": 20000,
-    "priceBandHigh": 24000,
-    "status": "active",
-    "updatedAt": "2026-12-03T23:10:11.807Z",
-    "sector": "의학 및 약학 연구개발업",
-    "ceo": "박희동",
-    "headOffice": "서울 마포구 마포대로 38, 507호 (도화동,일신빌딩)",
-    "underwriter": "한국투자증권",
-    "sales": "209 (백만원)",
-    "netIncome": "-5,429 (백만원)",
-    "institutionalCompetition": "",
-    "lockupRatio": "0.00%",
-    "refundDate": "2026.12.10"
-  },
-  {
     "id": "2354",
     "companyName": "우리투자스팩1호",
     "subscriptionStart": "2026.12.02",
