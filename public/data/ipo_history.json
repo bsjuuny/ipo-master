@@ -1,5 +1,23 @@
 [
   {
+    "companyName": "인터엑스",
+    "listingDate": "2026/12/21",
+    "offeringPrice": 8000,
+    "openingPrice": 0,
+    "closingPrice": 0,
+    "openingReturn": 0,
+    "closingReturn": 0
+  },
+  {
+    "companyName": "다비오",
+    "listingDate": "2026/12/18",
+    "offeringPrice": 10000,
+    "openingPrice": 0,
+    "closingPrice": 0,
+    "openingReturn": 0,
+    "closingReturn": 0
+  },
+  {
     "companyName": "우리투자스팩1호",
     "listingDate": "2026/12/14",
     "offeringPrice": 2000,
@@ -340,23 +358,5 @@
     "closingPrice": 28650,
     "openingReturn": -1.7,
     "closingReturn": -30.46
-  },
-  {
-    "companyName": "기도산업",
-    "listingDate": "2026/08/21",
-    "offeringPrice": 28400,
-    "openingPrice": 28000,
-    "closingPrice": 18580,
-    "openingReturn": -1.41,
-    "closingReturn": -34.58
-  },
-  {
-    "companyName": "인제니아테라퓨틱스",
-    "listingDate": "2026/08/18",
-    "offeringPrice": 12000,
-    "openingPrice": 10960,
-    "closingPrice": 17990,
-    "openingReturn": -8.67,
-    "closingReturn": 49.92
   }
 ]
