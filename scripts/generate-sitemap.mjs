@@ -12,8 +12,10 @@ if (!fs.existsSync(path.join(OUT, 'index.html'))) {
 
 const has = (rel) => fs.existsSync(path.join(OUT, rel, 'index.html'));
 const ipoDir = path.join(OUT, 'ipo');
+// 철회 안내 페이지는 사이트맵에 넣지 않는다.
+const listed = new Set(JSON.parse(fs.readFileSync(path.join(OUT, 'data', 'ipo_list.json'), 'utf8')).map((i) => i.id));
 const ids = fs.existsSync(ipoDir)
-  ? fs.readdirSync(ipoDir, { withFileTypes: true }).filter((d) => d.isDirectory() && has(`ipo/${d.name}`)).map((d) => d.name).sort()
+  ? fs.readdirSync(ipoDir, { withFileTypes: true }).filter((d) => d.isDirectory() && listed.has(d.name) && has(`ipo/${d.name}`)).map((d) => d.name).sort()
   : [];
 
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);

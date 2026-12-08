@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { IPO, BrokerCompetition } from '@/types/ipo';
+import { findWithdrawals, Withdrawal } from './withdrawals';
 
 type CompetitionOverride = {
   totalCompetition?: string;
@@ -15,6 +16,7 @@ type CompetitionOverride = {
 const dataDir = path.join(process.cwd(), 'public', 'data');
 const listPath = path.join(dataDir, 'ipo_list.json');
 const overridePath = path.join(dataDir, 'competition_override.json');
+const withdrawnPath = path.join(dataDir, 'ipo_withdrawn.json');
 
 // 공모 철회 등으로 일정·알림에서 빼야 하는 종목(id 기준). 스크래핑 소스가 철회를 늦게 반영해도
 // 매 실행(데이터 수집 → 이 스크립트 → 빌드 → 텔레그램)마다 여기서 빠진다.
@@ -24,27 +26,50 @@ const excluded: Record<string, { companyName?: string; reason?: string }> = fs.e
   ? JSON.parse(fs.readFileSync(excludedPath, 'utf-8'))
   : {};
 
-const ipoList: IPO[] = JSON.parse(fs.readFileSync(listPath, 'utf-8'));
-const overrides: Record<string, CompetitionOverride> = JSON.parse(fs.readFileSync(overridePath, 'utf-8'));
+async function main() {
+  const ipoList: IPO[] = JSON.parse(fs.readFileSync(listPath, 'utf-8'));
+  const overrides: Record<string, CompetitionOverride> = JSON.parse(fs.readFileSync(overridePath, 'utf-8'));
 
-const kept = ipoList.filter(ipo => {
-  const entry = excluded[ipo.id];
-  if (!entry) return true;
-  console.log(`apply-override: 제외 ${ipo.id} ${ipo.companyName} — ${entry.reason ?? '사유 없음'}`);
-  return false;
+  // 수동 목록에 없는 새 철회는 DART 에서 찾는다. 조회에 실패해도 배포는 계속하고 텔레그램에 알린다.
+  let auto: Withdrawal[] = [];
+  let checkError = '';
+  try {
+    auto = await findWithdrawals(ipoList.filter(ipo => !excluded[ipo.id]));
+  } catch (err) {
+    checkError = err instanceof Error ? err.message : String(err);
+    console.log(`apply-override: DART 철회 확인 실패 — ${checkError}`);
+  }
+  for (const w of auto) {
+    console.log(`apply-override: DART 철회 감지 ${w.id} ${w.companyName} (접수번호 ${w.rceptNo})`);
+  }
+  fs.writeFileSync(withdrawnPath, JSON.stringify({ checkedAt: new Date().toISOString(), checkError, auto }, null, 2));
+  const autoIds = new Set(auto.map(w => w.id));
+
+  const kept = ipoList.filter(ipo => {
+    if (autoIds.has(ipo.id)) return false;
+    const entry = excluded[ipo.id];
+    if (!entry) return true;
+    console.log(`apply-override: 제외 ${ipo.id} ${ipo.companyName} — ${entry.reason ?? '사유 없음'}`);
+    return false;
+  });
+
+  const merged = kept.map(ipo => {
+    const override = overrides[ipo.id];
+    if (!override) return ipo;
+    return {
+      ...ipo,
+      ...(override.totalCompetition ? { totalCompetition: override.totalCompetition } : {}),
+      ...(override.competitionData && override.competitionData.length > 0 ? { competitionData: override.competitionData } : {}),
+    };
+  });
+
+  fs.writeFileSync(listPath, JSON.stringify(merged, null, 2));
+
+  const count = Object.keys(overrides).length;
+  console.log(`apply-override: ${count}개 항목 머지 완료 → ipo_list.json 업데이트`);
+}
+
+main().catch(err => {
+  console.error(err);
+  process.exit(1);
 });
-
-const merged = kept.map(ipo => {
-  const override = overrides[ipo.id];
-  if (!override) return ipo;
-  return {
-    ...ipo,
-    ...(override.totalCompetition ? { totalCompetition: override.totalCompetition } : {}),
-    ...(override.competitionData && override.competitionData.length > 0 ? { competitionData: override.competitionData } : {}),
-  };
-});
-
-fs.writeFileSync(listPath, JSON.stringify(merged, null, 2));
-
-const count = Object.keys(overrides).length;
-console.log(`apply-override: ${count}개 항목 머지 완료 → ipo_list.json 업데이트`);

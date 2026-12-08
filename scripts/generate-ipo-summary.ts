@@ -100,6 +100,16 @@ async function generateSummary() {
     sections.push('📅 오늘은 예정된 주요 IPO 일정이 없습니다.');
   }
 
+  const withdrawnPath = path.join(process.cwd(), 'public/data/ipo_withdrawn.json');
+  if (fs.existsSync(withdrawnPath)) {
+    const { auto, checkError } = JSON.parse(fs.readFileSync(withdrawnPath, 'utf8'));
+    if (auto.length > 0) {
+      sections.push(`<b>⛔ 철회 자동 제외 (${auto.length})</b>\n` +
+        auto.map((w: { companyName: string }) => `  • ${escapeHtml(w.companyName)}`).join('\n'));
+    }
+    if (checkError) sections.push('⚠️ 공모 철회 확인(DART) 실패 — 일정에 철회 종목이 있을 수 있습니다.');
+  }
+
   const header = '✅ <b>IPO Master 정보 업데이트 성공!</b>';
   const divider = '━━━━━━━━━━━━━━━━━━━━━';
   const footer = `🔗 웹사이트 바로가기: <a href="https://bsjuuny2026.mycafe24.com/ipomaster/">바로가기</a>\n🔗 리포지토리: <a href="https://github.com/bsjuuny/ipo-master/actions">확인하기</a>`;

@@ -42,3 +42,6 @@ ipo-summary.txt
 *.tsbuildinfo
 next-env.d.ts
 gemini-error-report.md
+
+# apply-override output
+/public/data/ipo_withdrawn.json

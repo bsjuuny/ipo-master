@@ -4,6 +4,23 @@ import type { Metadata } from 'next';
 import { IPO } from '@/types/ipo';
 import IPODetailClient from '@/components/IPODetailClient';
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
+
+/**
+ * 철회로 목록에서 뺀 종목. 업로드가 서버의 옛 상세 페이지를 지우지 않으므로 안내 페이지로 덮어쓴다.
+ */
+function getWithdrawn(): Map<string, string> {
+  const read = (...segments: string[]) => {
+    const file = path.join(process.cwd(), ...segments);
+    return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+  };
+  const manual: Record<string, { companyName?: string }> = read('scripts', 'excluded-ipos.json') ?? {};
+  const auto: { id: string; companyName: string }[] = read('public', 'data', 'ipo_withdrawn.json')?.auto ?? [];
+  return new Map([
+    ...Object.entries(manual).map(([id, v]) => [id, v.companyName ?? ''] as [string, string]),
+    ...auto.map(w => [w.id, w.companyName] as [string, string]),
+  ]);
+}
 
 export async function generateStaticParams() {
   try {
@@ -11,9 +28,8 @@ export async function generateStaticParams() {
     if (!fs.existsSync(dataPath)) return [];
     const file = fs.readFileSync(dataPath, 'utf8');
     const data: IPO[] = JSON.parse(file);
-    return data.map((ipo) => ({
-      id: ipo.id,
-    }));
+    const ids = new Set([...data.map((ipo) => ipo.id), ...getWithdrawn().keys()]);
+    return [...ids].map((id) => ({ id }));
   } catch (err) {
     console.error('Error generating static params:', err);
     return [];
@@ -71,7 +87,10 @@ function ipoMetadata(ipo: IPO | null, id: string): Metadata {
 
 export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await props.params;
-  return ipoMetadata(await getIpoData(id), id);
+  const ipo = await getIpoData(id);
+  const withdrawn = ipo ? undefined : getWithdrawn().get(id);
+  if (withdrawn !== undefined) return { title: `${withdrawn} 공모 철회`, robots: { index: false } };
+  return ipoMetadata(ipo, id);
 }
 
 export default async function IPODetailPage(props: { params: Promise<{ id: string }> }) {
@@ -79,7 +98,15 @@ export default async function IPODetailPage(props: { params: Promise<{ id: strin
   const ipo = await getIpoData(params.id);
 
   if (!ipo) {
-    notFound();
+    const withdrawn = getWithdrawn().get(params.id);
+    if (withdrawn === undefined) notFound();
+    return (
+      <main className="mx-auto max-w-xl px-6 py-24 text-center">
+        <h1 className="text-2xl font-bold">{withdrawn} 공모 철회</h1>
+        <p className="mt-4">공모가 철회되어 청약 일정을 제공하지 않습니다.</p>
+        <Link href="/" className="mt-8 inline-block underline">공모주 목록 보기</Link>
+      </main>
+    );
   }
 
   // 견본 문구(investmentPoints·riskFactors·aiVerdict)는 화면에 안 쓰므로 페이지 데이터에도 싣지 않는다.

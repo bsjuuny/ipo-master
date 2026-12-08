@@ -64,6 +64,9 @@ jobs:
           git commit -m "data: update ipo intelligence [skip ci]"
           git push
 
+      - name: Apply override and withdrawal filter
+        run: npm run override:apply
+
       - name: Build
         run: npm run build
 
