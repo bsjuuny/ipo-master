@@ -6,7 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import { IPO, BrokerCompetition } from '@/types/ipo';
-import { findWithdrawals, Withdrawal } from './withdrawals';
+import { findWithdrawals, carryOver, Withdrawal } from './withdrawals';
 
 type CompetitionOverride = {
   totalCompetition?: string;
@@ -33,11 +33,17 @@ async function main() {
   // 수동 목록에 없는 새 철회는 DART 에서 찾는다. 조회에 실패해도 배포는 계속하고 텔레그램에 알린다.
   let auto: Withdrawal[] = [];
   let checkError = '';
+  const candidates = ipoList.filter(ipo => !excluded[ipo.id]);
   try {
-    auto = await findWithdrawals(ipoList.filter(ipo => !excluded[ipo.id]));
+    auto = await findWithdrawals(candidates);
   } catch (err) {
     checkError = err instanceof Error ? err.message : String(err);
     console.log(`apply-override: DART 철회 확인 실패 — ${checkError}`);
+    // 어제까지 감지한 철회 종목은 계속 뺀다(이 파일은 git 추적 밖이라 reset --hard 에도 남는다).
+    try {
+      auto = carryOver(JSON.parse(fs.readFileSync(withdrawnPath, 'utf-8')).auto ?? [], candidates);
+      if (auto.length > 0) console.log(`apply-override: 이전 감지 ${auto.length}건을 이어서 제외`);
+    } catch { /* 이전 결과 없음 */ }
   }
   for (const w of auto) {
     console.log(`apply-override: DART 철회 감지 ${w.id} ${w.companyName} (접수번호 ${w.rceptNo})`);

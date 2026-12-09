@@ -59,6 +59,14 @@ export const searchDart: Search = async ({ reportName, corpName = '', from, to }
   throw new Error('DART 검색 결과가 너무 많습니다');
 };
 
+/**
+ * DART 조회가 실패한 날에도 전날까지 감지한 철회 종목을 계속 뺀다(이름이 같은 종목만).
+ * 안 그러면 장애 하루 동안 철회 종목이 사이트·텔레그램에 다시 나온다.
+ */
+export function carryOver(previous: Withdrawal[], ipos: IPO[]): Withdrawal[] {
+  return previous.filter(w => ipos.some(i => i.id === w.id && normalizeName(i.companyName) === normalizeName(w.companyName)));
+}
+
 const yyyymmdd = (d: Date) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
 
 export async function findWithdrawals(ipos: IPO[], search: Search = searchDart, now = new Date()): Promise<Withdrawal[]> {
