@@ -15,9 +15,9 @@ function getWithdrawn(): Map<string, string> {
     return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
   };
   const manual: Record<string, { companyName?: string }> = read('scripts', 'excluded-ipos.json') ?? {};
-  const auto: { id: string; companyName: string }[] = read('public', 'data', 'ipo_withdrawn.json')?.auto ?? [];
+  const auto: { id: string; companyName: string }[] = read('.cache', 'ipo_withdrawn.json')?.auto ?? [];
   return new Map([
-    ...Object.entries(manual).map(([id, v]) => [id, v.companyName ?? ''] as [string, string]),
+    ...Object.entries(manual).map(([id, v]) => [id, v.companyName || '공모주'] as [string, string]),
     ...auto.map(w => [w.id, w.companyName] as [string, string]),
   ]);
 }

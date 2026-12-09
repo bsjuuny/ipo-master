@@ -100,14 +100,23 @@ async function generateSummary() {
     sections.push('📅 오늘은 예정된 주요 IPO 일정이 없습니다.');
   }
 
-  const withdrawnPath = path.join(process.cwd(), 'public/data/ipo_withdrawn.json');
+  const withdrawnPath = path.join(process.cwd(), '.cache/ipo_withdrawn.json');
   if (fs.existsSync(withdrawnPath)) {
-    const { auto, checkError } = JSON.parse(fs.readFileSync(withdrawnPath, 'utf8'));
-    if (auto.length > 0) {
-      sections.push(`<b>⛔ 철회 자동 제외 (${auto.length})</b>\n` +
-        auto.map((w: { companyName: string }) => `  • ${escapeHtml(w.companyName)}`).join('\n'));
+    const { auto = [], review = [], checkError, lastSuccessAt } = JSON.parse(fs.readFileSync(withdrawnPath, 'utf8'));
+    // 계속 뺀 종목을 매일 반복해서 알리지 않는다: 처음 감지한 날만.
+    const isNew = (w: { firstDetectedAt?: string }) =>
+      w.firstDetectedAt && new Date(new Date(w.firstDetectedAt).getTime() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '.') === today;
+    const fresh = auto.filter(isNew);
+    if (fresh.length > 0) {
+      sections.push(`<b>⛔ 철회 자동 제외 (${fresh.length})</b>\n` +
+        fresh.map((w: { companyName: string }) => `  • ${escapeHtml(w.companyName)}`).join('\n'));
     }
-    if (checkError) sections.push('⚠️ 공모 철회 확인(DART) 실패 — 일정에 철회 종목이 있을 수 있습니다.');
+    const freshReview = review.filter(isNew);
+    if (freshReview.length > 0) {
+      sections.push(`<b>❓ 철회신고서 확인 필요 (${freshReview.length})</b>\n` +
+        freshReview.map((w: { companyName: string }) => `  • ${escapeHtml(w.companyName)} (공모 철회인지 불명, 일정에는 그대로 둠)`).join('\n'));
+    }
+    if (checkError) sections.push(`⚠️ 공모 철회 확인(DART) 문제: ${escapeHtml(checkError)}${lastSuccessAt ? ` (마지막 정상 ${escapeHtml(lastSuccessAt.slice(0, 10))})` : ''}`);
   }
 
   const header = '✅ <b>IPO Master 정보 업데이트 성공!</b>';
