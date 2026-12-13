@@ -1,5 +1,14 @@
 [
   {
+    "companyName": "엠디에스코리아",
+    "listingDate": "2026/12/23",
+    "offeringPrice": 11500,
+    "openingPrice": 0,
+    "closingPrice": 0,
+    "openingReturn": 0,
+    "closingReturn": 0
+  },
+  {
     "companyName": "데스틴파워",
     "listingDate": "2026/12/22",
     "offeringPrice": 6000,
@@ -39,10 +48,10 @@
     "companyName": "엔키화이트햇",
     "listingDate": "2026/12/11",
     "offeringPrice": 16500,
-    "openingPrice": 0,
-    "closingPrice": 0,
-    "openingReturn": 0,
-    "closingReturn": 0
+    "openingPrice": 40150,
+    "closingPrice": 56000,
+    "openingReturn": 143.33,
+    "closingReturn": 239.39
   },
   {
     "companyName": "신영스팩12호",
@@ -349,14 +358,5 @@
     "closingPrice": 23500,
     "openingReturn": -15,
     "closingReturn": 135
-  },
-  {
-    "companyName": "해치텍",
-    "listingDate": "2026/08/25",
-    "offeringPrice": 23000,
-    "openingPrice": 20500,
-    "closingPrice": 13930,
-    "openingReturn": -10.87,
-    "closingReturn": -39.43
   }
 ]
