@@ -1,5 +1,14 @@
 [
   {
+    "companyName": "제논",
+    "listingDate": "2026/12/24",
+    "offeringPrice": 8000,
+    "openingPrice": 0,
+    "closingPrice": 0,
+    "openingReturn": 0,
+    "closingReturn": 0
+  },
+  {
     "companyName": "엠디에스코리아",
     "listingDate": "2026/12/23",
     "offeringPrice": 11500,
@@ -39,10 +48,10 @@
     "companyName": "우리투자스팩1호",
     "listingDate": "2026/12/14",
     "offeringPrice": 2000,
-    "openingPrice": 0,
-    "closingPrice": 0,
-    "openingReturn": 0,
-    "closingReturn": 0
+    "openingPrice": 2315,
+    "closingPrice": 1852,
+    "openingReturn": 15.75,
+    "closingReturn": -7.4
   },
   {
     "companyName": "엔키화이트햇",
@@ -349,14 +358,5 @@
     "closingPrice": 2075,
     "openingReturn": 100,
     "closingReturn": 3.75
-  },
-  {
-    "companyName": "스카이랩스",
-    "listingDate": "2026/09/04",
-    "offeringPrice": 10000,
-    "openingPrice": 8500,
-    "closingPrice": 23500,
-    "openingReturn": -15,
-    "closingReturn": 135
   }
 ]
