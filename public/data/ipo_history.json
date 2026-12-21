@@ -30,10 +30,10 @@
     "companyName": "인터엑스",
     "listingDate": "2026/12/21",
     "offeringPrice": 8000,
-    "openingPrice": 0,
-    "closingPrice": 0,
-    "openingReturn": 0,
-    "closingReturn": 0
+    "openingPrice": 17700,
+    "closingPrice": 12680,
+    "openingReturn": 121.25,
+    "closingReturn": 58.5
   },
   {
     "companyName": "다비오",
