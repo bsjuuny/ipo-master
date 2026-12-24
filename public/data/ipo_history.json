@@ -3,10 +3,10 @@
     "companyName": "제논",
     "listingDate": "2026/12/24",
     "offeringPrice": 8000,
-    "openingPrice": 0,
-    "closingPrice": 0,
-    "openingReturn": 0,
-    "closingReturn": 0
+    "openingPrice": 25300,
+    "closingPrice": 22850,
+    "openingReturn": 216.25,
+    "closingReturn": 185.63
   },
   {
     "companyName": "엠디에스코리아",
