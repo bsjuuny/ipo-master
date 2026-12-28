@@ -12,12 +12,17 @@ on:
   #     - main
   workflow_dispatch:
 
+permissions: {}
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   update-and-deploy:
-    runs-on: self-hosted
+    # 사용 중지(2026-12-28): 같은 작업을 이 PC 의 scheduler(run-ipo-master.mjs)가 한다. 저장소 쓰기 권한만으로
+    # PC 에서 코드가 실행되지 않도록 self-hosted 를 쓰지 않는다. 되살리기 전에 러너 격리부터 검토한다.
+    if: false
+    runs-on: ubuntu-latest
     permissions:
       contents: write
 
@@ -26,10 +31,10 @@ jobs:
         shell: powershell -ExecutionPolicy Bypass -NonInteractive -File "{0}"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
 
@@ -47,9 +52,6 @@ jobs:
 
       - name: Run scrapers
         run: npm run data:update
-        env:
-          NEXT_PUBLIC_FINUTS_EMAIL: ${{ secrets.FINUTS_EMAIL }}
-          NEXT_PUBLIC_FINUTS_PASSWORD: ${{ secrets.FINUTS_PASSWORD }}
 
       - name: Commit data to git
         run: |
@@ -71,7 +73,7 @@ jobs:
         run: npm run build
 
       - name: Deploy to Cafe24 via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        uses: SamKirkland/FTP-Deploy-Action@a51268f67f6605236975928ae28b0f7e9971d50a # v4.3.6
         with:
           server: ${{ secrets.CAFE24_FTP_HOST || secrets.CAFE24_FTP_SERVER }}
           username: ${{ secrets.CAFE24_FTP_USER || secrets.CAFE24_FTP_USERNAME }}
